@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+	Social card template. generate.sh screenshots it at each card size with headless Chromium:
+	the open graph card (1200×630), the X card (1200×600) and the GitHub social preview
+	(1280×640, which keeps everything inside a 40px safe border).
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<style>
+			@font-face {
+				font-family: 'Onest';
+				src: url('../apps/web/node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2')
+					format('woff2');
+				font-weight: 100 900;
+			}
+
+			:root {
+				--ground: #010b21;
+				--ink: #e8eaf1;
+				--ink-2: #aab2c6;
+				--firefly: #d8f26a;
+				--firefly-glow: rgb(216 242 106 / 0.45);
+				--mark-core: #f4ffc8;
+			}
+
+			* {
+				margin: 0;
+				box-sizing: border-box;
+			}
+
+			html,
+			body {
+				width: 100vw;
+				height: 100vh;
+				overflow: hidden;
+				background: var(--ground);
+				font-family: 'Onest', system-ui, sans-serif;
+				color: var(--ink);
+			}
+
+			.art {
+				position: absolute;
+				inset: 0 auto 0 0;
+				height: 100vh;
+				aspect-ratio: 1;
+				background: url('source/square.webp') center / cover;
+				mask-image: linear-gradient(to right, #000 62%, transparent 98%);
+			}
+
+			.copy {
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				left: calc(100vh * 0.94);
+				right: 7vw;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				gap: 3.4vh;
+			}
+
+			.mark {
+				display: flex;
+				align-items: center;
+				gap: 0.42em;
+				font-size: 13vh;
+				line-height: 1;
+			}
+
+			.light {
+				width: 0.36em;
+				height: 0.36em;
+				border-radius: 50%;
+				background: radial-gradient(circle, var(--mark-core) 0%, var(--firefly) 55%);
+				box-shadow:
+					0 0 0.5em 0.1em var(--firefly-glow),
+					0 0 1.4em 0.3em rgb(216 242 106 / 0.18);
+				flex: none;
+			}
+
+			.name {
+				font-weight: 600;
+				letter-spacing: -0.02em;
+			}
+
+			.kanji {
+				font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+				font-weight: 600;
+				color: var(--ink-2);
+			}
+
+			.tagline {
+				font-size: 5.6vh;
+				line-height: 1.3;
+				font-weight: 500;
+				text-wrap: balance;
+			}
+
+			.about {
+				font-size: 3.9vh;
+				line-height: 1.45;
+				color: var(--ink-2);
+				text-wrap: balance;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="art"></div>
+		<div class="copy">
+			<div class="mark">
+				<span class="light"></span>
+				<span class="name">hotaru</span>
+				<span class="kanji" lang="ja">蛍</span>
+			</div>
+			<p class="tagline">Small signals of light in the dark.</p>
+			<p class="about">
+				A personal news reader that scores every item and sorts the signal from the noise.
+			</p>
+		</div>
+	</body>
+</html>

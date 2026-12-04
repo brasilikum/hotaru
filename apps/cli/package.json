@@ -1,0 +1,56 @@
+{
+	"name": "@kogakure/hotaru",
+	"version": "0.1.0",
+	"description": "Hotaru on the command line: the stream, search, stars, labels, the agent chat, live updates and an MCP server for local agents.",
+	"keywords": [
+		"hotaru",
+		"rss",
+		"feed-reader",
+		"cli",
+		"tui",
+		"mcp",
+		"self-hosted"
+	],
+	"homepage": "https://hotaru.rocks",
+	"bugs": {
+		"url": "https://github.com/kogakure/hotaru/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kogakure/hotaru.git",
+		"directory": "apps/cli"
+	},
+	"license": "AGPL-3.0-or-later",
+	"author": "Stefan Imhoff (https://stefanimhoff.de)",
+	"type": "module",
+	"bin": {
+		"hotaru": "dist/hotaru.js"
+	},
+	"files": [
+		"dist/hotaru.js",
+		"dist/LICENSE"
+	],
+	"engines": {
+		"node": ">=22"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"build": "node build.ts",
+		"build:binary": "node build.ts --binary",
+		"prepack": "node build.ts",
+		"package": "pnpm pack --pack-destination dist",
+		"check": "tsc -p .",
+		"test": "vitest --run",
+		"start": "node src/main.ts"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-tui": "1.5.2",
+		"@hotaru/sdk": "workspace:*",
+		"esbuild": "^0.28.2",
+		"vitest": "^4.1.8",
+		"zod": "^4.6.7"
+	}
+}

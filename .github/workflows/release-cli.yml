@@ -1,0 +1,112 @@
+# Publishes the CLI to npm as @kogakure/hotaru and attaches the package to a GitHub Release,
+# when a v* tag is pushed (docs/cli.md → Releasing the CLI). npm trusted publishing: npm trusts
+# this workflow through OIDC, so there is no npm token anywhere, and every version carries a
+# provenance statement that links it to this repository and commit.
+name: Release CLI
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-cli-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    name: Test and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The tag matches the CLI's version
+        run: |
+          version="$(node -p "require('./apps/cli/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match apps/cli/package.json version ${version}"
+            exit 1
+          fi
+      - run: pnpm --filter @kogakure/hotaru check
+      - run: pnpm --filter @kogakure/hotaru test
+      # pnpm pack runs the build (prepack) and turns workspace: versions into real ones.
+      - run: pnpm --filter @kogakure/hotaru pack --pack-destination "$RUNNER_TEMP/package"
+      - name: The package runs on its own
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/package/*.tgz
+          ./node_modules/.bin/hotaru --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli-package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+
+  npm:
+    name: Publish to npm
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The trusted publisher on npmjs.com names this environment; add reviewers to it on GitHub
+    # to approve each publish by hand.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org/
+      - name: Trusted publishing needs npm 11.5.1 or newer
+        run: |
+          npm --version
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm --version)" \
+            || npm install -g npm@11
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: cli-package
+          path: package
+      # A version already on npm (one published by hand to set up trusted publishing, see
+      # docs/cli.md) is skipped, and the GitHub Release still gets made.
+      - name: Publish
+        run: |
+          tarball="$(ls package/*.tgz)"
+          version="$(tar -xzOf "$tarball" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
+          if npm view "@kogakure/hotaru@${version}" version --registry https://registry.npmjs.org/ > /dev/null 2>&1; then
+            echo "@kogakure/hotaru@${version} is already on npm; skipping."
+          else
+            npm publish "$tarball" --access public --provenance --registry https://registry.npmjs.org/
+          fi
+
+  github:
+    name: GitHub Release
+    needs: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: cli-package
+          path: package
+      - name: Create the release, or add the package to it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" package/*.tgz --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" package/*.tgz --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          fi

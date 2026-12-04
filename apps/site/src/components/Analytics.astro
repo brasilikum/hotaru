@@ -1,0 +1,28 @@
+---
+// Umami page views and events, only when the build sets both variables. Forks and local
+// builds leave them unset and report nowhere. Umami sets no cookies, so no banner is needed.
+const src = import.meta.env.PUBLIC_UMAMI_SRC;
+const websiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID;
+---
+
+{
+	src && websiteId && (
+		<>
+			<script is:inline defer src={src} data-website-id={websiteId} />
+			<script is:inline>
+				// Outbound links without their own data-umami-event (docs pages, Starlight's GitHub
+				// icon) are counted as one event, so every way off the site shows up.
+				document.addEventListener('click', (event) => {
+					const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+					if (!link || link.closest('[data-umami-event]')) return;
+					const url = new URL(link.href, location.href);
+					if (!url.protocol.startsWith('http') || url.host === location.host) return;
+					window.umami?.track('outbound-link', {
+						url: url.href,
+						location: location.pathname.startsWith('/docs') ? 'docs' : 'page'
+					});
+				});
+			</script>
+		</>
+	)
+}

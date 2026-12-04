@@ -1,0 +1,21 @@
+# Package managers
+pnpm-lock.yaml
+
+# Generated
+packages/core/drizzle/meta/
+packages/core/src/db/migrations.gen.ts
+
+# Build output
+apps/cli/dist/
+apps/extension/.output/
+apps/extension/.wxt/
+apps/site/dist/
+apps/site/.astro/
+
+# Static assets
+apps/web/static/
+
+# Throwaway experiments, research notes and private data keep their own style
+spikes/
+docs/
+fixtures/

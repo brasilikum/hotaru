@@ -1,0 +1,45 @@
+node_modules
+
+# Output
+/apps/web/.svelte-kit
+/apps/web/build
+/apps/cli/dist
+/apps/extension/.output
+/apps/extension/.wxt
+/apps/site/dist
+/apps/site/.astro
+
+# Local databases (data/hotaru.db, data/durable.db)
+data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+.envrc
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Playwright
+test-results
+playwright-report
+
+# Impeccable working files (screenshots, decision logs, local capture script and its login state)
+/apps/web/.impeccable/review/
+/apps/site/.impeccable/review/
+/apps/web/.impeccable/questions/
+/apps/web/.impeccable/state.json
+/apps/web/.impeccable/*.mjs
+
+# Impeccable design hooks for Codex and Copilot (machine-specific absolute paths)
+/.codex/hooks.json
+/.github/hooks/impeccable.json
+
+# Impeccable design hook cache
+**/.impeccable/hook.cache.json

@@ -1,0 +1,30 @@
+<rss version="2.0">
+<channel>
+ <title>Quirks & Co</title>
+ <link>https://quirks.example.de/</link>
+ <item>
+  <title>Bare ampersand & no guid</title>
+  <link>/artikel/eins?ref=home&fbclid=abc123#comments</link>
+  <pubDate>Mi, 11 Nov 2026 14:00:00 +0100</pubDate>
+  <author>redaktion@example.de (Die Redaktion)</author>
+ </item>
+ <item>
+  <title></title>
+  <description>&lt;p&gt;An item without a title, only escaped HTML in the description, long enough to make a title from it.&lt;/p&gt;</description>
+  <pubDate>11 Okt 2026 08:00:00 MESZ</pubDate>
+ </item>
+ <item>
+  <description>No title, no link, no guid: only text.</description>
+ </item>
+ <item>
+  <title>Placeholder date</title>
+  <link>https://quirks.example.de/artikel/zwei</link>
+  <pubDate>Thu, 01 Jan 1970 00:00:00 +0000</pubDate>
+ </item>
+ <item>
+  <title>ISO date without zone</title>
+  <link>https://quirks.example.de/artikel/drei</link>
+  <pubDate>2026-11-10 12:00:00</pubDate>
+ </item>
+</channel>
+</rss>

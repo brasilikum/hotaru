@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/onest';
+// Latin only: the display face's Japanese subsets would add ~240 files nobody loads.
+import '@fontsource/dela-gothic-one/latin-400.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/site.css';
+import Analytics from '../components/Analytics.astro';
+import { SITE_URL } from '../lib/links.mjs';
+
+interface Props {
+	title: string;
+	description: string;
+	path?: string;
+}
+
+const { title, description, path = '/' } = Astro.props;
+const canonical = new URL(path, SITE_URL).href;
+const ogImage = new URL('/og.jpg', SITE_URL).href;
+---
+
+<!doctype html>
+<html lang="en" data-theme="night">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<meta name="theme-color" content="#0b1020" />
+		<link rel="icon" href="/icons/icon-192.png" type="image/png" />
+		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<script is:inline>
+			// Night unless the reader chose day here or in the docs, before the first paint.
+			try {
+				const own = localStorage.getItem('hotaru-site-theme');
+				const docs = localStorage.getItem('starlight-theme');
+				if (own === 'day' || (!own && docs === 'light')) {
+					document.documentElement.dataset.theme = 'day';
+				}
+			} catch {
+				// No storage: stay at night.
+			}
+		</script>
+		<Analytics />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

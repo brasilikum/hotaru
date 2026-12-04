@@ -1,0 +1,19 @@
+---
+import { AUTHOR_NAME, AUTHOR_URL, GITHUB_URL } from '../lib/links.mjs';
+---
+
+<footer class="foot">
+	<p class="mark small">
+		<i aria-hidden="true"></i><span>hotaru <span lang="ja">蛍</span></span><span class="tagline"
+			><span class="sep" aria-hidden="true">· </span>small signals of light in the dark</span
+		>
+	</p>
+	<nav aria-label="Footer">
+		<a href="/docs/" data-umami-event="docs" data-umami-event-location="footer">Docs</a>
+		<a href="/changelog/" data-umami-event="changelog" data-umami-event-location="footer">Changelog</a>
+		<a href="/privacy/" data-umami-event="privacy" data-umami-event-location="footer">Privacy</a>
+		<a href={GITHUB_URL} data-umami-event="github" data-umami-event-location="footer">GitHub</a>
+		<span>Made by <a href={AUTHOR_URL} data-umami-event="author-site" data-umami-event-location="footer">{AUTHOR_NAME}</a></span>
+	</nav>
+	<p class="fine">The feeds, scores and chats on this page are sample data.</p>
+</footer>

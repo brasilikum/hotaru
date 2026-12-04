@@ -1,0 +1,34 @@
+{
+	"name": "@hotaru/site",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "The public website at hotaru.rocks: the night walk one-pager, the docs and the changelog",
+	"license": "AGPL-3.0-or-later",
+	"homepage": "https://hotaru.rocks",
+	"bugs": {
+		"url": "https://github.com/kogakure/hotaru/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kogakure/hotaru.git",
+		"directory": "apps/site"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"check": "astro check"
+	},
+	"dependencies": {
+		"@astrojs/starlight": "0.43.2",
+		"@fontsource-variable/jetbrains-mono": "5.3.0",
+		"@fontsource-variable/onest": "5.3.1",
+		"@fontsource/dela-gothic-one": "5.3.0",
+		"astro": "7.4.13"
+	},
+	"devDependencies": {
+		"@astrojs/check": "0.9.12",
+		"typescript": "^6.0.3"
+	}
+}

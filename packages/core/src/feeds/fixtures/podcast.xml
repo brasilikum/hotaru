@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+<channel>
+ <title>The Example Podcast</title>
+ <link>https://podcast.example.fm</link>
+ <itunes:author>Example FM</itunes:author>
+ <item>
+  <title>Episode 12: Teasers</title>
+  <guid isPermaLink="false">ep-12</guid>
+  <link>https://podcast.example.fm</link>
+  <pubDate>Mon, 09 Nov 2026 05:00:00 -0800</pubDate>
+  <itunes:duration>3605</itunes:duration>
+  <itunes:image href="https://podcast.example.fm/ep12.jpg"/>
+  <itunes:author>Host Person</itunes:author>
+  <enclosure url="https://cdn.example.fm/ep12.mp3" length="5000000" type="audio/mpeg"/>
+  <description>Short teaser.</description>
+ </item>
+ <item>
+  <title>Episode 11</title>
+  <guid isPermaLink="false">ep-11</guid>
+  <link>https://podcast.example.fm</link>
+  <pubDate>Mon, 02 Nov 2026 05:00:00 -0800</pubDate>
+  <enclosure url="https://cdn.example.fm/ep11.mp3" length="4000000" type="audio/mpeg"/>
+ </item>
+</channel>
+</rss>

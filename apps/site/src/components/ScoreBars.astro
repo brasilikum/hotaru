@@ -1,0 +1,14 @@
+---
+interface Props {
+	signal: number;
+	facts: number;
+	hype: number;
+}
+const { signal, facts, hype } = Astro.props;
+---
+
+<div class="scores" role="img" aria-label={`Signal ${signal}, Facts ${facts}, Hype ${hype}`}>
+	<span>Signal <i style={`--v:${signal}%`} class="bar signal"></i></span>
+	<span>Facts <i style={`--v:${facts}%`} class="bar facts"></i></span>
+	<span>Hype <i style={`--v:${hype}%`} class="bar hype"></i></span>
+</div>

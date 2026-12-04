@@ -1,0 +1,30 @@
+{
+	"name": "@hotaru/sdk",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Wire types, the capability list and a typed client for Hotaru's API. Every client uses it, the web app too.",
+	"homepage": "https://hotaru.rocks",
+	"bugs": {
+		"url": "https://github.com/kogakure/hotaru/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kogakure/hotaru.git",
+		"directory": "packages/sdk"
+	},
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc -p .",
+		"test": "vitest --run"
+	},
+	"dependencies": {
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"vitest": "^4.1.8"
+	}
+}

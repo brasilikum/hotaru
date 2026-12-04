@@ -1,0 +1,1 @@
+ALTER TABLE `item_pipeline` ADD `retries` integer DEFAULT 0 NOT NULL;

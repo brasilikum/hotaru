@@ -1,0 +1,9 @@
+# Hotaru is a personal instance: keep it out of search engines.
+# Link preview crawlers may read the login page's card (everything else needs a login).
+User-agent: Twitterbot
+User-agent: facebookexternalhit
+User-agent: LinkedInBot
+Allow: /
+
+User-agent: *
+Disallow: /

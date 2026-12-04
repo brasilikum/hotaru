@@ -1,0 +1,24 @@
+# Caddy in front of Hotaru: HTTPS from Let's Encrypt for the host in ORIGIN, and the client
+# address in X-Real-Ip. Use it together with compose.yaml:
+#   docker compose -f compose.yaml -f compose.caddy.yaml up -d
+# The DNS record for that host must point to this server, and ports 80 and 443 must be free.
+services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on:
+      - hotaru
+    environment:
+      ORIGIN: ${ORIGIN:?Set ORIGIN in .env, such as https://hotaru.example.com}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

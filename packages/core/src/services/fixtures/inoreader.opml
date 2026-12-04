@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+  <head>
+    <title>Feeds of Example from Inoreader [https://www.inoreader.com]</title>
+  </head>
+  <body>
+    <outline text="⭐️ Favorites" title="⭐️ Favorites">
+      <outline text="Example Channel (YouTube)" title="Example Channel (YouTube)" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCexample0000000000000000" htmlUrl="https://www.youtube.com/channel/UCexample0000000000000000"/>
+      <outline text="Design &amp; Code" title="Design &amp; Code" type="rss" xmlUrl="https://blog.example.com/feed/" htmlUrl="https://blog.example.com/"/>
+    </outline>
+    <outline text="Art &amp; Design 🎨" title="Art &amp; Design 🎨">
+      <outline text="Design &amp; Code" title="Design &amp; Code" type="rss" xmlUrl="https://blog.example.com/feed/" htmlUrl="https://blog.example.com/"/>
+      <outline text="Broken entry" title="Broken entry" type="rss" xmlUrl="javascript:alert(1)" htmlUrl=""/>
+      <outline text="No URL" title="No URL" type="rss"/>
+    </outline>
+    <outline text="Video 📺" title="Video 📺">
+      <outline text="Example Channel (YouTube)" title="Example Channel (YouTube)" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCexample0000000000000000" htmlUrl="https://www.youtube.com/channel/UCexample0000000000000000"/>
+    </outline>
+    <outline text="Loose feed" type="rss" xmlUrl="https://notes.example.org/feed.json?a=1&amp;b=2"/>
+    <outline text="Empty folder" title="Empty folder"/>
+  </body>
+</opml>

@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { GITHUB_URL } from '../lib/links.mjs';
+
+// Change the date whenever the text below changes.
+const updated = { iso: '2026-11-28', label: '28 November 2026' };
+---
+
+<Base
+	title="Privacy · Hotaru"
+	description="What the Hotaru browser extension sends, and to whom: only to the Hotaru server you set up. What hotaru.rocks counts: cookieless visits, no personal data."
+	path="/privacy/"
+>
+	<SiteHeader />
+	<main class="legal">
+		<h1>Privacy</h1>
+		<p class="lede">
+			Hotaru is software you run yourself. Its author runs no Hotaru server for you, collects
+			nothing from the browser extension, and sells nothing to anyone.
+		</p>
+
+		<section aria-labelledby="short">
+			<h2 id="short">The short version</h2>
+			<ul>
+				<li>
+					The browser extension talks to one place only: the Hotaru server whose address you enter
+					in its settings.
+				</li>
+				<li>Nothing goes to the author of Hotaru or to any third party.</li>
+				<li>Your token stays in your browser's local storage.</li>
+				<li>This website counts visits without cookies and without personal data.</li>
+			</ul>
+		</section>
+
+		<section aria-labelledby="extension">
+			<h2 id="extension">The browser extension</h2>
+			<p>
+				The Hotaru extension for Chrome and Firefox finds the feeds on the page you are looking at
+				and follows them in your Hotaru.
+			</p>
+			<h3>What it sends, and when</h3>
+			<p>
+				When you open the extension on a page with the toolbar button or the keyboard shortcut, it
+				sends that page's address to your Hotaru server, so the server can find its feeds. If the
+				server finds none, the extension also sends the feed addresses the page itself announces. When
+				you right-click a link and choose <em>Subscribe in Hotaru</em>, it sends that link's address
+				instead. When you follow a feed, it sends the feed with the name
+				and tags you chose. Every request carries your API token, so your server knows it is you.
+			</p>
+			<p>
+				All of this goes only to the Hotaru server you set up, over the address you entered. The
+				extension has no analytics, no error reporting and no other servers to call.
+			</p>
+			<h3>What it keeps</h3>
+			<p>
+				Your server's address, your token and your settings are kept in the browser's local storage
+				for the extension, on this device only. They are not synced to other devices. Removing the
+				extension deletes them.
+			</p>
+			<h3>Feed count on every page</h3>
+			<p>
+				If you turn on the feed count, the extension counts the feeds announced on every page you
+				open and shows the number on its icon. The count happens in your browser; nothing is sent
+				until you open the extension. Turning it off gives the permission back.
+			</p>
+		</section>
+
+		<section aria-labelledby="server">
+			<h2 id="server">Your Hotaru server</h2>
+			<p>
+				A Hotaru server is run by whoever hosts it: you, or someone who gave you an account. That
+				person decides where it runs, what it logs, and which AI service it uses to summarise and
+				score items. Ask them how they handle your data. The Hotaru project and its author have no
+				access to any Hotaru server they don't run themselves.
+			</p>
+		</section>
+
+		<section aria-labelledby="site">
+			<h2 id="site">This website</h2>
+			<p>
+				hotaru.rocks counts visits and clicks with <a href="https://umami.is">Umami</a>, a privacy-friendly
+				analytics tool. It sets no cookies, stores no personal data and doesn't follow you across
+				other sites, so there is no consent banner. What it records is which pages are opened,
+				which links are clicked, the referring site, and the browser, system and country in broad
+				terms. Your choice of night or day is kept in your browser's local storage and never leaves
+				it.
+			</p>
+		</section>
+
+		<section aria-labelledby="contact">
+			<h2 id="contact">Questions</h2>
+			<p>
+				Open an issue on <a
+					href={`${GITHUB_URL}/issues`}
+					data-umami-event="github"
+					data-umami-event-location="privacy">GitHub</a
+				>. To report a security problem, use <a
+					href={`${GITHUB_URL}/security`}
+					data-umami-event="security-report"
+					data-umami-event-location="privacy">private vulnerability reporting</a
+				> instead.
+			</p>
+		</section>
+
+		<p class="fine updated">Last updated <time datetime={updated.iso}>{updated.label}</time>.</p>
+	</main>
+	<SiteFooter />
+	<script>
+		import '../scripts/walk';
+	</script>
+</Base>

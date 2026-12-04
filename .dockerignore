@@ -1,0 +1,22 @@
+.git
+.github
+.vscode
+**/node_modules
+**/.svelte-kit
+**/build
+**/dist
+**/.output
+**/.wxt
+**/data
+**/test-results
+**/playwright-report
+docs
+spikes
+fixtures
+*.md
+.env
+.env.*
+
+# Compose and proxy files: not needed inside the image
+compose*.yaml
+deploy

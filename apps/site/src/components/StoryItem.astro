@@ -1,0 +1,21 @@
+---
+import ScoreBars from './ScoreBars.astro';
+
+interface Props {
+	source: string;
+	color: string;
+	age: string;
+	title: string;
+	scores?: { signal: number; facts: number; hype: number };
+	read?: boolean;
+	selected?: boolean;
+}
+const { source, color, age, title, scores, read = false, selected = false } = Astro.props;
+---
+
+<article class:list={['item', { read, selected }]}>
+	<p class="src"><b style={`background:${color}`}></b>{source} · {age}</p>
+	<p class="title">{title}</p>
+	<slot />
+	{scores && <ScoreBars {...scores} />}
+</article>

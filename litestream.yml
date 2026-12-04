@@ -1,0 +1,24 @@
+# Continuous SQLite backup with Litestream. Only used when LITESTREAM_REPLICA_URL
+# is set (see docker-entrypoint.sh and docs/backups.md).
+# Two databases (ADR-0002): hotaru.db, the app data, and durable.db, pi-durable's
+# state for the item pipeline (SI-533). Each needs its own replica location.
+dbs:
+  - path: ${DATABASE_PATH}
+    # A fresh container with an empty volume restores the latest backup first.
+    restore-if-db-not-exists: true
+    replica:
+      url: ${LITESTREAM_REPLICA_URL}
+      # SFTP only: the server's public host key ("ssh-rsa AAAA…"). When set,
+      # Litestream refuses any other server; when empty, it logs a warning.
+      host-key: ${LITESTREAM_SFTP_HOST_KEY}
+      # Keep a week of history to restore from.
+      retention: 168h
+      snapshot-interval: 24h
+  - path: ${DURABLE_DATABASE_PATH}
+    restore-if-db-not-exists: true
+    replica:
+      # Next to the app database's replica, never inside it.
+      url: ${LITESTREAM_REPLICA_URL}-durable
+      host-key: ${LITESTREAM_SFTP_HOST_KEY}
+      retention: 168h
+      snapshot-interval: 24h

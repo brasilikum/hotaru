@@ -1,0 +1,362 @@
+/*
+ * Article HTML in the reader: feed content and full articles, sanitized in
+ * packages/core/src/feeds/normalize.ts. Feeds and Readability wrap blocks in divs at any depth,
+ * so the spacing works at every level: each block that follows another gets space above it.
+ * Plain selectors in :where() keep the specificity low, so the reader's own styles still win.
+ */
+
+.prose {
+	/* The rhythm between blocks. In em, so headings and small text keep their proportions. */
+	--flow: 1.15em;
+	font-size: calc(var(--text-base) * 1.075);
+	line-height: 1.7;
+	color: var(--ink-prose);
+	overflow-wrap: break-word;
+	min-width: 0;
+}
+
+/* Blocks start without margins (the browser's and base.css's), then get the flow. */
+.prose
+	:where(
+		p,
+		ul,
+		ol,
+		dl,
+		dd,
+		figure,
+		blockquote,
+		pre,
+		table,
+		hr,
+		h1,
+		h2,
+		h3,
+		h4,
+		h5,
+		h6,
+		img,
+		video,
+		audio,
+		iframe,
+		div,
+		section,
+		article,
+		aside,
+		header,
+		footer,
+		details
+	) {
+	margin-block: 0;
+}
+
+.prose
+	:where(*)
+	+ :where(
+		p,
+		ul,
+		ol,
+		dl,
+		figure,
+		blockquote,
+		pre,
+		table,
+		hr,
+		img,
+		video,
+		audio,
+		iframe,
+		div,
+		section,
+		article,
+		aside,
+		header,
+		footer,
+		details
+	) {
+	margin-top: var(--flow);
+}
+
+/* Headings: more room above than below, so each belongs to the text it introduces. */
+
+.prose :where(h1, h2, h3, h4, h5, h6) {
+	color: var(--ink);
+	font-weight: var(--weight-semibold);
+	line-height: var(--leading-tight);
+	letter-spacing: -0.012em;
+	text-wrap: balance;
+	scroll-margin-top: 8rem;
+}
+
+.prose :where(*) + :where(h1, h2, h3, h4, h5, h6) {
+	margin-top: 1.9em;
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6) + :where(*) {
+	margin-top: 0.6em;
+}
+
+/* Below the reader's title (text-2xl): the article's own h1 must not compete with it. */
+.prose :where(h1) {
+	font-size: var(--text-xl);
+}
+
+.prose :where(h2) {
+	font-size: var(--text-lg);
+}
+
+.prose :where(h3) {
+	font-size: var(--text-md);
+}
+
+.prose :where(h4, h5, h6) {
+	font-size: 1em;
+}
+
+.prose :where(h5, h6) {
+	color: var(--ink-2);
+}
+
+/* Text. */
+
+.prose :where(strong, b) {
+	font-weight: var(--weight-semibold);
+	color: var(--ink);
+}
+
+.prose :where(a) {
+	color: var(--ink);
+	text-decoration-color: var(--line-strong);
+}
+
+.prose :where(a:hover) {
+	text-decoration-color: var(--firefly-line);
+}
+
+.prose :where(small) {
+	font-size: 0.875em;
+	color: var(--ink-2);
+}
+
+/* Footnote marks and formulas without pushing the lines apart. */
+.prose :where(sup, sub) {
+	position: relative;
+	font-size: 0.75em;
+	line-height: 0;
+	vertical-align: baseline;
+}
+
+.prose :where(sup) {
+	top: -0.5em;
+}
+
+.prose :where(sub) {
+	bottom: -0.25em;
+}
+
+.prose :where(abbr[title]) {
+	text-decoration: underline dotted var(--ink-3);
+	cursor: help;
+}
+
+.prose :where(del, s) {
+	color: var(--ink-3);
+}
+
+.prose :where(ins) {
+	text-decoration-color: var(--line-strong);
+}
+
+/* Images, figures and media: as wide as the column, never wider, with room around them. */
+
+.prose :where(img, video) {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin-inline: auto;
+	border-radius: var(--radius-m);
+}
+
+/*
+ * SVG diagrams are drawn for a white page and are mostly transparent: dark lines and labels
+ * vanish on night. They get a light ground there; by day the page already is one. Photos are
+ * opaque and stay as they are.
+ */
+.prose :where(img[src$='.svg' i], img[src*='.svg?' i]) {
+	padding: var(--space-3);
+	background: var(--diagram-ground);
+}
+
+.prose :where(video, audio) {
+	width: 100%;
+}
+
+/* Players (YouTube, Vimeo): full width at 16:9, whatever size the feed gave them. */
+.prose :where(iframe) {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	border-radius: var(--radius-m);
+	background: var(--night-3);
+}
+
+.prose :where(figure) {
+	margin-inline: 0;
+}
+
+.prose :where(figure > *) + :where(figcaption) {
+	margin-top: var(--space-2);
+}
+
+.prose :where(figcaption, caption) {
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+	color: var(--ink-3);
+}
+
+/* Lists: markers inside the column, nested lists closer, items apart. */
+
+.prose :where(ul, ol) {
+	padding-left: 1.6em;
+}
+
+.prose :where(ul) {
+	list-style: disc;
+}
+
+.prose :where(ul ul) {
+	list-style: circle;
+}
+
+.prose :where(ul ul ul) {
+	list-style: square;
+}
+
+.prose :where(li) {
+	padding-left: 0.3em;
+}
+
+.prose :where(li)::marker {
+	color: var(--ink-3);
+}
+
+.prose :where(ol > li)::marker {
+	font-variant-numeric: tabular-nums;
+}
+
+.prose :where(li + li),
+.prose :where(li > *) + :where(ul, ol),
+.prose :where(li > ul, li > ol) {
+	margin-top: 0.45em;
+}
+
+/* Loose lists, with paragraphs in their items: the paragraphs keep a smaller gap. */
+.prose :where(li > p + p) {
+	margin-top: 0.6em;
+}
+
+/* Definition lists: base.css styles dl as a grid of facts; in an article they are terms. */
+
+.prose :where(dl) {
+	display: block;
+}
+
+.prose :where(dl > div) {
+	display: block;
+}
+
+.prose :where(dt) {
+	font-size: 1em;
+	font-weight: var(--weight-semibold);
+	color: var(--ink);
+}
+
+.prose :where(dd) {
+	margin-left: 1.6em;
+	font-size: 1em;
+	font-weight: var(--weight-regular);
+	font-variant-numeric: normal;
+}
+
+.prose :where(dd + dt, dl > div + div) {
+	margin-top: 0.8em;
+}
+
+/* Quotes. */
+
+.prose :where(blockquote) {
+	margin-inline: 0;
+	padding-left: var(--space-4);
+	border-left: 2px solid var(--line-strong);
+	color: var(--ink-2);
+}
+
+/* Code: blocks scroll inside themselves; the page never scrolls sideways. */
+
+.prose :where(pre) {
+	max-width: 100%;
+	overflow-x: auto;
+	padding: var(--space-4);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-m);
+	background: var(--night-0);
+	font-family: var(--font-mono);
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+	white-space: pre;
+	overflow-wrap: normal;
+	tab-size: 4;
+}
+
+.prose :where(pre code) {
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	font-size: inherit;
+}
+
+.prose :where(code) {
+	overflow-wrap: anywhere;
+}
+
+/* Tables: as wide as they need, scrolling on their own on small screens. */
+
+.prose :where(table) {
+	display: block;
+	width: max-content;
+	max-width: 100%;
+	overflow-x: auto;
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+}
+
+.prose :where(th, td) {
+	padding: var(--space-2) var(--space-3);
+	text-align: left;
+	vertical-align: top;
+}
+
+.prose :where(th) {
+	white-space: normal;
+	font-size: inherit;
+	letter-spacing: 0;
+	color: var(--ink);
+}
+
+.prose :where(caption) {
+	padding-bottom: var(--space-2);
+	text-align: left;
+}
+
+/* A quiet pause between sections. */
+
+.prose :where(hr) {
+	border: 0;
+	border-top: 1px solid var(--line-strong);
+}
+
+.prose :where(*) + :where(hr),
+.prose :where(hr) + :where(*) {
+	margin-top: 2em;
+}

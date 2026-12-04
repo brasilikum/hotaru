@@ -1,0 +1,31 @@
+# Hotaru with Docker Compose: one app container and a volume for its data.
+# Setup: docs/self-hosting.md. Settings: copy .env.example to .env and fill it in.
+#
+# This file publishes no port. Put a reverse proxy in front that sets X-Real-Ip:
+#   - Caddy with automatic HTTPS:  docker compose -f compose.yaml -f compose.caddy.yaml up -d
+#   - Coolify, Traefik or your own proxy: route to the `hotaru` service on port 3000.
+# Exactly one container may use the volume (ADR-0001): never scale this service.
+name: hotaru
+
+services:
+  hotaru:
+    build: .
+    image: hotaru:local
+    restart: unless-stopped
+    env_file:
+      # HOTARU_ENV_FILE picks another file, e.g. for a second instance next to this one.
+      - path: ${HOTARU_ENV_FILE:-.env}
+        required: false
+    environment:
+      # The data belongs on the volume, whatever the settings file says (it may hold paths
+      # meant for development).
+      DATABASE_PATH: /data/hotaru.db
+      DURABLE_DATABASE_PATH: /data/durable.db
+    expose:
+      - '3000'
+    volumes:
+      - hotaru-data:/data
+    stop_grace_period: 30s
+
+volumes:
+  hotaru-data:

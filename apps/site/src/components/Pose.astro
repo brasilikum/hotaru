@@ -1,0 +1,22 @@
+---
+// One pose of Hotaru from public/poses. Swap a file there to replace the art; keep the name.
+interface Props {
+	name: string;
+	alt: string;
+	width: number;
+	height: number;
+	class?: string;
+	eager?: boolean;
+}
+const { name, alt, width, height, class: className, eager = false } = Astro.props;
+---
+
+<img
+	class:list={['pose', className]}
+	src={`/poses/${name}.webp`}
+	alt={alt}
+	width={width}
+	height={height}
+	loading={eager ? 'eager' : 'lazy'}
+	decoding="async"
+/>

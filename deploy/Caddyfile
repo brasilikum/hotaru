@@ -1,0 +1,8 @@
+# The site is ORIGIN from .env, such as https://hotaru.example.com (compose.caddy.yaml).
+{$ORIGIN} {
+	reverse_proxy hotaru:3000 {
+		# The client address for Hotaru's rate limits (ADDRESS_HEADER=x-real-ip). Caddy
+		# overwrites whatever a client sends in this header.
+		header_up X-Real-Ip {remote_host}
+	}
+}

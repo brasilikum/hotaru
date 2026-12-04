@@ -1,0 +1,66 @@
+---
+import { GITHUB_URL } from '../lib/links.mjs';
+---
+
+<header class="top">
+	<a class="mark" href="/" aria-label="Hotaru, home">
+		<i aria-hidden="true"></i>hotaru <span lang="ja">蛍</span>
+	</a>
+	<nav aria-label="Site">
+		<a class="wide-only" href="/#stream">The walk</a>
+		<a class="nav-link" href="/docs/" data-umami-event="docs" data-umami-event-location="nav">Docs</a>
+		<a class="nav-link" href="/changelog/" data-umami-event="changelog" data-umami-event-location="nav"
+			>Changelog</a
+		>
+		<a class="nav-link" href={GITHUB_URL} data-umami-event="github" data-umami-event-location="nav"
+			>GitHub</a
+		>
+		<!-- Phones: the same links behind one button, so the row never outgrows a 320 px screen. -->
+		<details class="menu">
+			<summary aria-label="Menu">
+				<svg viewBox="0 0 24 24" aria-hidden="true"
+					><path
+						d="M4 7h16M4 12h16M4 17h16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linecap="round"></path></svg
+				>
+			</summary>
+			<div class="menu-panel">
+				<a href="/#stream" data-umami-event="walk" data-umami-event-location="menu">The walk</a>
+				<a href="/docs/" data-umami-event="docs" data-umami-event-location="menu">Docs</a>
+				<a href="/changelog/" data-umami-event="changelog" data-umami-event-location="menu"
+					>Changelog</a
+				>
+				<a href={GITHUB_URL} data-umami-event="github" data-umami-event-location="menu">GitHub</a>
+			</div>
+		</details>
+		<button
+			class="theme-toggle"
+			type="button"
+			aria-pressed="false"
+			aria-label="Switch to day"
+			data-umami-event="theme-toggle"
+			data-umami-event-location="nav"
+			data-umami-event-to="day"
+		>
+			<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"
+				><path
+					d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+					stroke-linejoin="round"></path></svg
+			>
+			<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"
+				><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"
+				></circle><path
+					d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+					stroke="currentColor"
+					stroke-width="1.8"
+					stroke-linecap="round"></path></svg
+			>
+		</button>
+	</nav>
+</header>

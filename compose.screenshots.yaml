@@ -1,0 +1,37 @@
+# A headless browser for screenshots of pages without an image (docs/images.md#screenshots).
+# It runs in its own container with no access to /data, and fetches nothing itself: every
+# request goes back through Hotaru, which refuses private addresses. Use it with compose.yaml:
+#   docker compose -f compose.yaml -f compose.screenshots.yaml up -d
+# and set in .env:
+#   SCREENSHOTS=on
+#   SCREENSHOT_BROWSER_PATH=<openssl rand -hex 16>
+#   SCREENSHOT_BROWSER_URL=ws://browser:3001/<the same path>
+# The path works as a password: anything that reaches the port and knows it can use the browser.
+services:
+  browser:
+    # The same version as playwright-core in apps/web/package.json.
+    image: mcr.microsoft.com/playwright:v1.65.0-noble
+    init: true
+    user: pwuser
+    working_dir: /home/pwuser
+    mem_limit: 1g
+    cpus: 0.5
+    restart: unless-stopped
+    environment:
+      BROWSER_PATH: ${SCREENSHOT_BROWSER_PATH:?Set SCREENSHOT_BROWSER_PATH in .env}
+    expose:
+      - '3001'
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/browser.json <<JSON
+        {"host": "0.0.0.0", "port": 3001, "wsPath": "/$$BROWSER_PATH", "headless": true,
+         "chromiumSandbox": false, "proxy": {"server": "http://127.0.0.1:9"},
+         "args": ["--disable-dev-shm-usage", "--disable-gpu", "--disable-extensions",
+           "--disable-background-networking", "--dns-prefetch-disable",
+           "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+           "--webrtc-ip-handling-policy=disable_non_proxied_udp",
+           "--renderer-process-limit=1", "--js-flags=--max-old-space-size=256", "--mute-audio"]}
+        JSON
+        exec npx -y playwright@1.65.0 launch-server --browser chromium --config /tmp/browser.json

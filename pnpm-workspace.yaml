@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+  # Prebuilt binaries (libvips bundled); its script only compiles from source when none fits.
+  sharp: false
+  # Pulled in by @earendil-works/pi-ai's provider SDKs. Neither needs its install script.
+  '@google/genai': false
+  protobufjs: false

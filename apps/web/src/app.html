@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="text-scale" content="scale" />
+		<meta name="color-scheme" content="dark" />
+		<meta name="theme-color" content="#0b1020" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="Hotaru" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
+		<script>
+			// Apply the reader's theme, text size and stream layout before the first paint
+			// (see src/lib/preferences.svelte.ts). Without a stored choice the theme follows the
+			// device; without storage at all, it still does.
+			(function () {
+				var stored = {};
+				try {
+					stored = JSON.parse(localStorage.getItem('hotaru:preferences') || '{}');
+				} catch {}
+				var day =
+					stored.theme === 'day' ||
+					(stored.theme !== 'night' && matchMedia('(prefers-color-scheme: light)').matches);
+				document.documentElement.dataset.theme = day ? 'day' : 'night';
+				if (day) {
+					document.querySelector('meta[name="color-scheme"]').content = 'light';
+					document.querySelector('meta[name="theme-color"]').content = '#f1f4f9';
+				}
+			})();
+			try {
+				const stored = JSON.parse(localStorage.getItem('hotaru:preferences') || '{}');
+				if (typeof stored.textScale === 'number')
+					document.documentElement.style.setProperty('--text-scale', String(stored.textScale));
+				if (stored.streamLayout === 'grid' || stored.streamLayout === 'masonry')
+					document.documentElement.dataset.streamLayout = stored.streamLayout;
+			} catch {}
+			// A new version's service worker took over this page (SI-580, src/service-worker): load
+			// the page again, on that version's files. Not on the first visit, when there was no
+			// worker before. Here rather than in a component, so it works even if the page never
+			// started.
+			// The reload prompt (SI-581) leaves this reload to here, when it's listening.
+			if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+				document.documentElement.dataset.reloadsOnTakeover = '';
+				var reloading = false;
+				navigator.serviceWorker.addEventListener('controllerchange', function () {
+					if (reloading) return;
+					reloading = true;
+					location.reload();
+				});
+			}
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

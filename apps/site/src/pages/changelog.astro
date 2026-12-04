@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { readChangelog } from '../lib/changelog';
+import { GITHUB_URL } from '../lib/links.mjs';
+
+const releases = readChangelog();
+const longDate = (iso: string) =>
+	new Date(`${iso}T00:00:00Z`).toLocaleDateString('en', {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC'
+	});
+---
+
+<Base
+	title="Changelog · Hotaru"
+	description="What changed in each version of Hotaru: the app, the CLI, the SDK and the browser extension."
+	path="/changelog/"
+>
+	<SiteHeader />
+	<main class="changelog">
+		<h1>Changelog</h1>
+		<p class="lede">
+			What changed in each version. One version number covers the app, the CLI, the SDK and the
+			browser extension. The downloads and the notes for every tag are on{' '}
+			<a
+				href={`${GITHUB_URL}/releases`}
+				data-umami-event="github-releases"
+				data-umami-event-location="changelog">GitHub releases</a
+			>.
+		</p>
+		{
+			releases.map((release) => (
+				<section class="release" id={`v${release.version}`}>
+					<header class="release-head">
+						<h2>
+							{release.url ? (
+								<a
+									href={release.url}
+									data-umami-event="github-release"
+									data-umami-event-location="changelog"
+								>
+									{release.version}
+								</a>
+							) : (
+								release.version
+							)}
+						</h2>
+						{release.date ? (
+							<time class="release-date" datetime={release.date}>
+								{longDate(release.date)}
+							</time>
+						) : (
+							<span class="release-date upcoming">Not released yet</span>
+						)}
+					</header>
+					{release.intro.map((html) => (
+						<p class="release-intro" set:html={html} />
+					))}
+					{release.groups.map((group) => (
+						<div class="release-group">
+							<h3>{group.title}</h3>
+							<ul>
+								{group.items.map((html) => (
+									<li set:html={html} />
+								))}
+							</ul>
+						</div>
+					))}
+				</section>
+			))
+		}
+	</main>
+	<SiteFooter />
+	<script>
+		import '../scripts/walk';
+	</script>
+</Base>

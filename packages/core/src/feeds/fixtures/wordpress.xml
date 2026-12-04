@@ -1,0 +1,49 @@
+
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+	<title>Design &amp; Code &#8211; A Blog</title>
+	<atom:link href="https://blog.example.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://blog.example.com</link>
+	<description>Notes on design</description>
+	<item>
+		<title>Ten &lt;em&gt;quiet&lt;/em&gt; interfaces &#8217;26</title>
+		<link>https://blog.example.com/2026/11/quiet-interfaces/?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign=quiet-interfaces</link>
+		<dc:creator><![CDATA[Ada Example]]></dc:creator>
+		<pubDate>Tue, 10 Nov 2026 09:30:00 CEST</pubDate>
+		<guid isPermaLink="false">https://blog.example.com/?p=4711</guid>
+		<description><![CDATA[<p>Quiet interfaces get out of the way.&nbsp;Here are ten of them.</p>
+<p>The post <a href="https://blog.example.com/2026/11/quiet-interfaces/">Ten quiet interfaces</a> appeared first on <a href="https://blog.example.com">Design &amp; Code</a>.</p>]]></description>
+		<content:encoded><![CDATA[<p class="lead" style="color:red" onclick="steal()">Quiet interfaces get out of the way.</p>
+<script>alert('x')</script>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="/wp-content/uploads/quiet.jpg" alt="A quiet screen" width="800" height="600"></p>
+<p>Read <a href="/2026/10/loud-interfaces/">the loud ones</a> too.</p>
+<iframe src="https://www.youtube.com/embed/abc123" width="560" height="315" allowfullscreen></iframe>
+<iframe src="https://evil.example.net/frame"></iframe>
+<form action="/subscribe"><input name="email"></form>
+<img src="https://pixel.wp.com/g.gif?blog=1" width="1" height="1" alt="">
+<img src="https://blog.example.com/track.gif" width="1" height="1">]]></content:encoded>
+		<media:content url="https://blog.example.com/wp-content/uploads/quiet-1200.jpg" medium="image" />
+	</item>
+	<item>
+		<title>Undated note</title>
+		<link>https://blog.example.com/notes/undated/</link>
+		<guid isPermaLink="true">https://blog.example.com/notes/undated/</guid>
+		<description>Plain text without markup &amp; with an ampersand.</description>
+	</item>
+	<item>
+		<title>Ten quiet interfaces (duplicate entry)</title>
+		<link>https://blog.example.com/2026/11/quiet-interfaces/</link>
+		<guid isPermaLink="false">https://blog.example.com/?p=4711</guid>
+		<pubDate>Tue, 10 Nov 2026 09:30:00 +0200</pubDate>
+	</item>
+	<item>
+		<title>Scheduled post from the future</title>
+		<link>https://blog.example.com/future/</link>
+		<pubDate>Fri, 01 Jan 2049 00:00:00 GMT</pubDate>
+	</item>
+</channel>
+</rss>

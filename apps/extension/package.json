@@ -1,0 +1,35 @@
+{
+	"name": "@hotaru/extension",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Hotaru in the browser: finds the feeds on a page and follows them. One codebase for Chrome and Firefox, built on @hotaru/sdk.",
+	"homepage": "https://hotaru.rocks",
+	"bugs": {
+		"url": "https://github.com/kogakure/hotaru/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kogakure/hotaru.git",
+		"directory": "apps/extension"
+	},
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"dev": "wxt",
+		"dev:firefox": "wxt -b firefox",
+		"build": "wxt build && wxt build -b firefox",
+		"zip": "wxt zip && wxt zip -b firefox",
+		"check": "wxt prepare && svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest --run"
+	},
+	"devDependencies": {
+		"@hotaru/sdk": "workspace:*",
+		"@wxt-dev/module-svelte": "2.0.5",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6.0.3",
+		"vitest": "^4.1.12",
+		"wxt": "0.21.5",
+		"zod": "^4.6.7"
+	}
+}

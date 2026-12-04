@@ -1,0 +1,20 @@
+#!/bin/sh
+# Refuses pushes that would change master, main or production on any remote: changes reach them
+# through pull requests only. Husky turns it on with `pnpm install` (the `prepare` script).
+# Git passes one line per ref to push: <local ref> <local sha> <remote ref> <remote sha>.
+
+remote="$1"
+status=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+	case "$remote_ref" in
+	refs/heads/master | refs/heads/main | refs/heads/production)
+		branch="${remote_ref#refs/heads/}"
+		echo "pre-push: refusing to push to '$branch' on '$remote' (from ${local_ref:-a deletion})." >&2
+		echo "pre-push: push a branch of its own and open a pull request instead." >&2
+		status=1
+		;;
+	esac
+done
+
+exit $status
