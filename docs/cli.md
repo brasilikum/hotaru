@@ -57,7 +57,7 @@ The first server added is the default. `--token TOKEN` works too, but lands in y
 | `send <message…>` | Sends a message to the agent and prints its answer. `-` (or a pipe) reads the message from stdin. `--item ID` sends an item along (up to 5), `--no-wait` doesn't wait, `--timeout` (default 300 s) |
 | `watch` | Counts new items as they arrive, until Ctrl-C. `feed --unread` lists them |
 | `tui` | Hotaru full screen: the stream live, a reader, stars, labels, search and the agent chat with its changes to confirm, night and day ([tui.md](tui.md)). Not with `--json` |
-| `mcp` | Serves Hotaru's tools to a local agent (Pi, Claude Code, Codex) over MCP on stdin and stdout. The agent starts it: [agents.md](agents.md). `--read-only` offers only the tools that look |
+| `mcp` | Serves Hotaru's tools to a local agent (Pi, Claude Code, Codex) over MCP, on stdin and stdout or over streamable HTTP with `--http`. The agent starts it: [agents.md](agents.md). `--read-only` offers only the tools that look |
 | `doctor` | Checks the config, the server, the token, whether server and CLI agree on the API, and live updates; says what to fix |
 | `server` | `list`, `add <name> <url>`, `use <name>`, `remove <name>` |
 

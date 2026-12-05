@@ -17,7 +17,8 @@ import {
 	type ApiTokenScope,
 	type CapabilityId,
 	type HotaruClient,
-	type StreamItem
+	type StreamItem,
+	type Subscription
 } from '@hotaru/sdk';
 import { safe } from './format.ts';
 
@@ -337,6 +338,32 @@ const listKeywords = tool({
 const matches = (query: string | undefined, ...fields: (string | null)[]) =>
 	!query || fields.some((f) => f?.toLowerCase().includes(query.toLowerCase()));
 
+/** A source by its ID, or by a part of its title or URL only one source has. */
+async function findSource(client: HotaruClient, what: string): Promise<Subscription> {
+	const { subscriptions } = await client.subscriptions();
+	const exact = subscriptions.find((s) => s.id === what || s.sourceId === what);
+	const found = exact
+		? [exact]
+		: subscriptions.filter((s) => matches(what, s.title, s.url, s.siteUrl));
+	if (!found.length) throw new ToolError(`No source matches “${what}”. list_sources shows them.`);
+	if (found.length > 1) {
+		throw new ToolError(
+			[
+				`${found.length} sources match “${what}”. Ask the user which, then use its ID:`,
+				...found.slice(0, 10).map((s) => `- ${feedLine(s.title)} (id ${s.id})`)
+			].join('\n')
+		);
+	}
+	return found[0]!;
+}
+
+const sourceArg = z
+	.string()
+	.trim()
+	.min(1)
+	.max(300)
+	.describe('The source’s ID, or a part of its title or URL.');
+
 const listSources = tool({
 	name: 'list_sources',
 	description:
@@ -478,35 +505,186 @@ const updateSource = tool({
 	description:
 		'Sets how much a source counts in the user’s ranking, 0.1× … 2× (1× neutral). Name the source by its ID, or by a part of its title or URL that only it has.',
 	args: z.object({
-		source: z
-			.string()
-			.trim()
-			.min(1)
-			.max(300)
-			.describe('The source’s ID, or a part of its title or URL.'),
+		source: sourceArg,
 		weight: z.number().min(0.1).max(2).describe('0.1 … 2; 1 is neutral.')
 	}),
 	uses: ['subscriptions', 'updateSubscription'],
 	annotations: changes('Weigh a source'),
 	async run(client, args) {
-		const { subscriptions } = await client.subscriptions();
-		const exact = subscriptions.find((s) => s.id === args.source || s.sourceId === args.source);
-		const found = exact
-			? [exact]
-			: subscriptions.filter((s) => matches(args.source, s.title, s.url, s.siteUrl));
-		if (!found.length)
-			throw new ToolError(`No source matches “${args.source}”. list_sources shows them.`);
-		if (found.length > 1) {
-			throw new ToolError(
-				[
-					`${found.length} sources match “${args.source}”. Ask the user which, then use its ID:`,
-					...found.slice(0, 10).map((s) => `- ${feedLine(s.title)} (id ${s.id})`)
-				].join('\n')
-			);
-		}
-		const source = found[0]!;
+		const source = await findSource(client, args.source);
 		const subscription = await client.updateSubscription(source.id, { weight: args.weight });
 		return `${feedLine(subscription.title)}: weight ${times(source.weight)} → ${times(subscription.weight)}.`;
+	}
+});
+
+const listViews = tool({
+	name: 'list_views',
+	description:
+		'The views the user pinned in the web app: a saved list, chart or comparison of items, with its ID and title.',
+	args: z.object({}),
+	uses: ['savedViews'],
+	annotations: looks('List views'),
+	async run(client) {
+		const views = await client.savedViews();
+		if (!views.length) return 'No pinned views.';
+		return listed(
+			views,
+			(v) =>
+				`- ${feedLine(v.title)} (view ${v.id})${v.spec ? '' : ', no valid spec'}${
+					v.problems.length ? `: ${v.problems.map(feedLine).join('; ')}` : ''
+				}`,
+			'views'
+		).join('\n');
+	}
+});
+
+const getStats = tool({
+	name: 'get_stats',
+	description:
+		'The user’s reading statistics over the last 30 days: items that arrived, were opened and starred, sources and their health, the busiest topics, the pipeline and this month’s AI spend.',
+	args: z.object({}),
+	uses: ['stats'],
+	annotations: looks('Read statistics'),
+	async run(client) {
+		const s = await client.stats();
+		const t = s.reading.totals;
+		const statuses = Object.entries(s.sources.byStatus)
+			.filter(([, n]) => n > 0)
+			.map(([status, n]) => `${n} ${status}`)
+			.join(', ');
+		return [
+			`Last ${s.days} days (since ${day(s.since)}):`,
+			`- Items: ${t.arrived} arrived, ${t.opened} opened, ${t.markedRead} marked read, ${t.starred} starred`,
+			`- Sources: ${s.sources.total} followed (${s.sources.paused} paused): ${statuses || '—'}`,
+			...(s.sources.dead.length
+				? [`- Dead: ${s.sources.dead.map((d) => feedLine(d.title)).join(', ')}`]
+				: []),
+			...(s.topics.top.length
+				? [
+						`- Top topics: ${s.topics.top
+							.slice(0, 10)
+							.map((k) => `${feedLine(k.name)} (${k.items})`)
+							.join(', ')}`
+					]
+				: []),
+			`- Pipeline: ${s.system.pipeline.waiting} waiting, ${
+				s.system.pipeline.failed.at(-1) ?? 0
+			} failed today`,
+			`- AI spend: $${s.system.costs.spentUsd.toFixed(2)} of $${s.system.costs.budgetUsd.toFixed(
+				2
+			)} this month${s.system.costs.reached ? ' (budget reached)' : ''}`
+		].join('\n');
+	}
+});
+
+const getCosts = tool({
+	name: 'get_costs',
+	description:
+		'The user’s AI budget and spend: this month so far, today, the forecast for the month, and what each stage and model cost.',
+	args: z.object({}),
+	uses: ['costs'],
+	annotations: looks('Read AI costs'),
+	async run(client) {
+		const c = await client.costs();
+		const usd = (n: number) => `$${n.toFixed(2)}`;
+		return [
+			`AI budget ${usd(c.budgetUsd)} a month${c.reached ? ' — reached, paid stages are skipped' : ''}:`,
+			`- Spent this month: ${usd(c.spentUsd)}, today: ${usd(c.todayUsd)}, left: ${usd(c.remainingUsd)}`,
+			`- Forecast for the month: ${usd(c.forecastUsd)}, resets ${day(c.resetsAt)}`,
+			...(c.byStage.length
+				? [
+						`- By stage: ${c.byStage
+							.map((g) => `${feedLine(g.stage)} ${usd(g.costUsd)} (${g.calls} calls)`)
+							.join(', ')}`
+					]
+				: []),
+			...(c.byModel.length
+				? [
+						`- By model: ${c.byModel
+							.map((g) => `${feedLine(g.model)} ${usd(g.costUsd)}`)
+							.join(', ')}`
+					]
+				: [])
+		].join('\n');
+	}
+});
+
+const followSource = tool({
+	name: 'follow_source',
+	description:
+		'Follows a feed, or the feed a site has: finds the feeds at an address and follows one. With several feeds it lists them; send feed_url to pick one. Only when the user asked.',
+	args: z.object({
+		url: z.string().trim().min(1).max(2048).describe('The site’s or feed’s address.'),
+		feed_url: z
+			.string()
+			.trim()
+			.min(1)
+			.max(2048)
+			.optional()
+			.describe('Follow this feed of the site instead of choosing.')
+	}),
+	uses: ['discover', 'subscribe'],
+	annotations: changes('Follow a source', false),
+	async run(client, args) {
+		const followed = async (url: string) => {
+			const { subscription, created } = await client.subscribe({ url });
+			return `${created ? 'Now following' : 'Already following'} ${feedLine(
+				subscription.title
+			)} (id ${subscription.id}).`;
+		};
+		if (args.feed_url) return followed(args.feed_url);
+		const { feeds } = await client.discover(args.url);
+		const fresh = feeds.filter((f) => !f.subscriptionId);
+		if (!feeds.length) throw new ToolError(`No feed found at ${args.url}.`);
+		if (fresh.length === 1) return followed(fresh[0]!.url);
+		return [
+			fresh.length
+				? `${fresh.length} feeds found. Ask the user which, then call again with feed_url:`
+				: 'The feeds at that address, all followed already:',
+			...feeds
+				.slice(0, 10)
+				.map(
+					(f) =>
+						`- ${feedLine(f.title ?? f.url)} (${f.type}, ${f.itemCount} items${
+							f.subscriptionId ? ', followed' : ''
+						})`
+				)
+		].join('\n');
+	}
+});
+
+const refreshSource = tool({
+	name: 'refresh_source',
+	description:
+		'Fetches a source now, instead of at its next scheduled time. Name it by its ID, or by a part of its title or URL that only it has.',
+	args: z.object({ source: sourceArg }),
+	uses: ['subscriptions', 'refreshSource'],
+	annotations: changes('Refresh a source', false),
+	async run(client, args) {
+		const source = await findSource(client, args.source);
+		const result = await client.refreshSource(source.id);
+		const title = feedLine(source.title);
+		if (result.outcome === 'updated')
+			return `${title}: fetched, ${result.newItems === 1 ? '1 new item' : `${result.newItems} new items`}.`;
+		if (result.outcome === 'not_modified') return `${title}: fetched, nothing new.`;
+		return `Fetching ${title} failed: ${result.error?.message ?? 'unknown error'}.`;
+	}
+});
+
+const addLink = tool({
+	name: 'add_link',
+	description:
+		'Adds a link to the user’s stream by hand: it goes through the AI pipeline like a fetched item. Only when the user asked.',
+	args: z.object({
+		url: z.string().trim().min(1).max(2048).describe('The link’s address.')
+	}),
+	uses: ['addLink'],
+	annotations: changes('Add a link', false),
+	async run(client, args) {
+		const item = await client.addLink(args.url);
+		return `${item.created ? 'Added' : 'Already in the stream'}: ${feedLine(
+			item.title
+		)} (item ${item.itemId}).`;
 	}
 });
 
@@ -518,12 +696,18 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
 	getStory,
 	listKeywords,
 	listSources,
+	listViews,
+	getStats,
+	getCosts,
 	labelItem,
 	starItems,
 	markRead,
 	voteItem,
 	updateKeyword,
-	updateSource
+	updateSource,
+	followSource,
+	refreshSource,
+	addLink
 ];
 
 const scopeOf = new Map(capabilities.map((c) => [c.id as string, c.scope]));
