@@ -40,6 +40,7 @@ Set them in your platform's environment, or in `.env` with Docker Compose ([`.en
 | `CHAT_MODEL` | `anthropic/claude-haiku-5.5` | The OpenRouter model of the chat agent ([chat.md](chat.md)) |
 | `SCHEDULER_ENABLED` | on | `false` stops the server from fetching sources by itself ([scheduler.md](scheduler.md)) |
 | `SCHEDULER_MIN_INTERVAL_MINUTES` | 15 | Most often a source is fetched, 5–60 minutes |
+| `FETCH_CONCURRENCY` | 12 | Fetches in flight overall, 1–100 ([feeds.md](feeds.md#politeness)) |
 | `PIPELINE_ENABLED` | on | `false` keeps the server from opening `durable.db` and running the AI item pipeline ([pipeline.md](pipeline.md)) |
 | `YOUTUBE_API_KEY` | unset | YouTube Data API key for video durations, live streams and large thumbnails. Without it, Hotaru reads the watch pages of recent videos, which YouTube may block for servers ([youtube.md](youtube.md)) |
 | `YOUTUBE_PROXY_URL` | unset | A proxy for requests to YouTube only (`http://`, `https://`, or experimental `socks5://`), for servers that YouTube asks to sign in ([youtube.md](youtube.md#asking-youtube-through-a-proxy)) |

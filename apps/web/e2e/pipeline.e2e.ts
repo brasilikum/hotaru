@@ -141,6 +141,35 @@ test('shows the pipeline under Settings → Executions', async ({ page }) => {
 	await expect(row).toContainText(/Run \d/);
 	await expect(row).toContainText('Extract text: done');
 
+	// A failed item, for the bulk re-enqueue: the row in hotaru.db, as a failed stage would leave it.
+	const { sqlite } = openDatabase(E2E_DATABASE_PATH);
+	try {
+		sqlite
+			.prepare(
+				`update item_pipeline set status = 'failed', error = 'e2e: made to fail',
+					finished_at = ? where item_id = ?`
+			)
+			.run(Date.now(), itemId);
+	} finally {
+		sqlite.close();
+	}
+	await page.reload();
+	const requeue = page.getByRole('button', { name: /Re-enqueue 1 skipped or failed/ });
+	await expect(requeue).toBeVisible();
+	await requeue.click();
+	await expect(page.getByRole('status').filter({ hasText: '1 item queued again' })).toBeVisible();
+	await expect
+		.poll(
+			async () => {
+				await page.reload();
+				return row.getByText('Done', { exact: true }).isVisible();
+			},
+			{ timeout: PIPELINE_WAIT }
+		)
+		.toBe(true);
+	// The bulk re-enqueue ran it again, and the button is gone while nothing is failed or skipped.
+	await expect(page.getByRole('button', { name: /Re-enqueue/ })).toHaveCount(0);
+
 	await page.getByRole('link', { name: /Failed/ }).click();
 	await expect(page.getByText('No failed items.')).toBeVisible();
 });

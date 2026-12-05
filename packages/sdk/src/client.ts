@@ -53,6 +53,7 @@ import {
 	meResponse,
 	newItemsResponse,
 	pipelineRerunResponse,
+	pipelineRerunAllResponse,
 	pipelineResponse,
 	pipelineStagesResponse,
 	raindropChoicesResponse,
@@ -113,6 +114,7 @@ import {
 	type SummarySettingsRequest,
 	type ItemPatchRequest,
 	type PipelineStagesRequest,
+	type PipelineRerunAllRequest,
 	type RaindropSaveRequest,
 	type RaindropSettingsRequest,
 	type MymindSendRequest,
@@ -847,6 +849,13 @@ export function createClient(options: ClientOptions) {
 				pipelineRerunResponse,
 				[202]
 			),
+		/**
+		 * Runs the pipeline again for every skipped or failed item of yours, from the first stage
+		 * (needs a write token). `statuses` narrows what runs again; both by default. Says how many
+		 * got queued.
+		 */
+		rerunPipelineAll: (statuses: PipelineRerunAllRequest['statuses'] = ['skipped', 'failed']) =>
+			send('POST', '/api/v1/pipeline/rerun', { statuses }, pipelineRerunAllResponse, [202]),
 		/** Your AI spend today, this month, by stage and by model, and your budget (SI-534). */
 		costs: () => get('/api/v1/costs', costsResponse),
 		/** Sets your monthly AI budget in US dollars (needs a write token). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HostPool } from './pool.ts';
+import { HostPool, poolLimitsFromEnv } from './pool.ts';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -90,5 +90,22 @@ describe('HostPool', () => {
 				throw new Error('boom');
 			})
 		).rejects.toThrow('boom');
+	});
+});
+
+describe('poolLimitsFromEnv', () => {
+	it('reads FETCH_CONCURRENCY and clamps it to 1–100', () => {
+		expect(poolLimitsFromEnv({})).toEqual({});
+		expect(poolLimitsFromEnv({ FETCH_CONCURRENCY: '' })).toEqual({});
+		expect(poolLimitsFromEnv({ FETCH_CONCURRENCY: 'soon' })).toEqual({});
+		expect(poolLimitsFromEnv({ FETCH_CONCURRENCY: '30' })).toEqual({ concurrency: 30 });
+		expect(poolLimitsFromEnv({ FETCH_CONCURRENCY: '2.6' })).toEqual({ concurrency: 3 });
+		expect(poolLimitsFromEnv({ FETCH_CONCURRENCY: '0' })).toEqual({ concurrency: 1 });
+		expect(poolLimitsFromEnv({ FETCH_CONCURRENCY: '500' })).toEqual({ concurrency: 100 });
+	});
+
+	it('gives the pool its limits', () => {
+		const pool = new HostPool(poolLimitsFromEnv({ FETCH_CONCURRENCY: '3' }));
+		expect(pool.concurrency).toBe(3);
 	});
 });

@@ -1338,6 +1338,20 @@ export const pipelineStagesResponse = z.object({ stages: z.array(pipelineStage) 
 /** POST /api/v1/items/:id/pipeline: run the pipeline for the item again. */
 export const pipelineRerunResponse = z.object({ status: z.literal('queued') });
 
+/**
+ * POST /api/v1/pipeline/rerun: run the pipeline again for every skipped or failed item. With
+ * `statuses`, only those; both by default.
+ */
+export const pipelineRerunAllRequest = z.object({
+	statuses: z
+		.array(z.enum(['skipped', 'failed']))
+		.min(1)
+		.optional()
+});
+export type PipelineRerunAllRequest = z.infer<typeof pipelineRerunAllRequest>;
+
+export const pipelineRerunAllResponse = z.object({ queued: z.number().int() });
+
 // The cost ledger and the monthly AI budget (SI-534). Amounts are US dollars, as OpenRouter bills.
 const costGroup = {
 	calls: z.number().int(),

@@ -1232,6 +1232,18 @@ export const capabilities = [
 		response: s.pipelineStagesResponse
 	},
 	{
+		id: 'rerunPipelineAll',
+		method: 'POST',
+		path: '/api/v1/pipeline/rerun',
+		scope: cron,
+		expensive: true,
+		tag: 'Pipeline',
+		summary: 'Runs the AI pipeline again for every skipped or failed item',
+		body: s.pipelineRerunAllRequest,
+		response: s.pipelineRerunAllResponse,
+		status: 202
+	},
+	{
 		id: 'costs',
 		method: 'GET',
 		path: '/api/v1/costs',

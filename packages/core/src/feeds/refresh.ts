@@ -15,7 +15,7 @@ import {
 	type Validators
 } from './http.ts';
 import { parseFeedDocument, type ParsedFeed } from './parse.ts';
-import { HostPool } from './pool.ts';
+import { HostPool, poolLimitsFromEnv } from './pool.ts';
 import type { GithubOptions } from './github.ts';
 import { sourceTypeHandler, sourceTypes } from './source-types.ts';
 import type { YoutubeOptions } from './youtube.ts';
@@ -106,7 +106,7 @@ export async function fetchFeed(url: string, options: FetchFeedOptions = {}): Pr
 let pool: HostPool | undefined;
 /** One pool per process, so every caller shares the per-host limits. */
 export function sharedPool(): HostPool {
-	pool ??= new HostPool();
+	pool ??= new HostPool(poolLimitsFromEnv());
 	return pool;
 }
 

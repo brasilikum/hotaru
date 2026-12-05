@@ -412,6 +412,8 @@ const CASES: Record<string, Case> = {
 	sendToMymind: { expect: 'denied', params: id('itemId'), body: () => ({}) },
 	pipeline: own,
 	setPipelineStages: { expect: 'own', body: () => ({ stages: {} }) },
+	// Only the caller's own items run again, whatever statuses they name.
+	rerunPipelineAll: { expect: 'own', body: () => ({ statuses: ['failed'] }) },
 	costs: own,
 	setAiBudget: { expect: 'own', body: () => ({ budgetUsd: 1 }) },
 	estimateCost: { expect: 'own', query: () => ({ items: '10' }) },

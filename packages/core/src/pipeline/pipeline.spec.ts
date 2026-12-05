@@ -33,6 +33,7 @@ import {
 	writeSteps,
 	listExecutions,
 	pipelineEnabledSince,
+	rerunFinishedItems,
 	rerunItem,
 	setPipelineStages
 } from './store.ts';
@@ -291,6 +292,36 @@ describe('the item pipeline', () => {
 		await p.idle();
 		expect(stage.calls).toHaveLength(2);
 		expect(listExecutions(db, alice)[0]).toMatchObject({ status: 'done', runs: 2 });
+	});
+
+	it('queues every skipped or failed item at once', async () => {
+		const [good, bad] = feed(2);
+		const stage = recordingStage('score', {
+			run: async (_context, units) => {
+				stage.calls.push(...units);
+				return units.map((unit) =>
+					unit.itemId === bad
+						? { status: 'failed' as const, error: 'boom' }
+						: { status: 'done' as const, note: 'ok' }
+				);
+			}
+		});
+		const p = await open({ stages: [stage] });
+		await p.idle();
+		expect(executionCounts(db, alice)).toMatchObject({ done: 1, failed: 1 });
+
+		// Only the failed one runs again; done and queued-never items don't.
+		expect(rerunFinishedItems(db, alice)).toBe(1);
+		expect(rerunFinishedItems(db, alice, ['done'])).toBe(0);
+		expect(rerunFinishedItems(db, bob)).toBe(0);
+		await p.idle();
+		// The retry runs from the first stage; the item fails again, like every run of it.
+		expect(stage.calls).toHaveLength(3);
+		expect(listExecutions(db, alice).find((e) => e.itemId === bad)).toMatchObject({
+			status: 'failed',
+			runs: 2
+		});
+		expect(listExecutions(db, alice).find((e) => e.itemId === good)?.runs).toBe(1);
 	});
 
 	it('runs a failed item again by itself, after 2, 5 and 15 minutes, then gives up', async () => {

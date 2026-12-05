@@ -407,6 +407,60 @@ export function rerunItem(db: Db, userId: string, itemId: string): RerunResult {
 	}, IMMEDIATE);
 }
 
+/** Statuses a bulk re-run may take: the finished ones that aren't done. */
+export const RERUN_STATUSES = ['skipped', 'failed'] as const;
+
+/**
+ * Queues every of a user's finished items that aren't done, like “Run again” for each of them:
+ * the steps are cleared and the next batch picks it up, from the first stage. Items that left
+ * the stream are left out; queued and running ones are never touched. Returns how many.
+ */
+export function rerunFinishedItems(
+	db: Db,
+	userId: string,
+	statuses: readonly string[] = [...RERUN_STATUSES]
+): number {
+	const wanted = statuses.filter((status): status is PipelineStatus =>
+		(RERUN_STATUSES as readonly string[]).includes(status)
+	);
+	if (!wanted.length) return 0;
+	return db.transaction((tx) => {
+		const rows = tx
+			.select({ itemId: itemPipeline.itemId })
+			.from(itemPipeline)
+			.where(
+				and(
+					eq(itemPipeline.userId, userId),
+					inArray(itemPipeline.status, wanted),
+					sql`exists (
+						select 1 from ${userItems}
+						where ${userItems.userId} = ${userId} and ${userItems.itemId} = ${itemPipeline.itemId}
+					)`
+				)
+			)
+			.all();
+		if (!rows.length) return 0;
+		const ids = rows.map((row) => row.itemId);
+		tx.delete(itemPipelineSteps)
+			.where(and(eq(itemPipelineSteps.userId, userId), inArray(itemPipelineSteps.itemId, ids)))
+			.run();
+		tx.update(itemPipeline)
+			.set({
+				status: 'queued',
+				batchId: null,
+				runs: sql`${itemPipeline.runs} + 1`,
+				// Started by hand: the automatic retries start over.
+				retries: 0,
+				error: null,
+				startedAt: null,
+				finishedAt: null
+			})
+			.where(and(eq(itemPipeline.userId, userId), inArray(itemPipeline.itemId, ids)))
+			.run();
+		return rows.length;
+	}, IMMEDIATE);
+}
+
 /**
  * A failed item runs again by itself, after a pause that grows: a model that answered nonsense
  * once usually answers properly the next time, and an outage gets time to pass. After the last

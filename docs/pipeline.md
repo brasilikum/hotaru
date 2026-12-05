@@ -57,6 +57,8 @@ Unsubscribing removes the user's items of the source from the pipeline too, with
 
 **Run again** in the Executions view, or `POST /api/v1/items/:id/pipeline`, clears the item's steps for the user and queues it. The next round puts it in a batch, from the first stage. A queued or running item can't be re-run (`409`). A re-run works for any item in the user's stream, also one from before the pipeline was turned on.
 
+**Re-enqueue skipped or failed** in the Executions view, or `POST /api/v1/pipeline/rerun`, does the same for every finished item that isn't done at once: `statuses` (either `skipped` or `failed`, both by default) narrows what runs again, and the answer says how many got queued.
+
 ### Automatic retries
 
 A failed item runs again by itself, from the first stage: **2 minutes** after it failed, then **5**, then **15**. Most failures pass: a model that answered with broken JSON, a timeout, a short outage. The growing pauses keep an outage from tripling the spend within a few minutes. After the third retry it stays failed until someone clicks **Run again**, which starts the three retries over. Only failed items are retried. Items skipped for the budget or a turned-off stage aren't failed, so they don't run again.

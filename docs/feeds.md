@@ -22,7 +22,7 @@ Adding a source by a site's address finds the feeds the page links to, or tries 
 
 ## Politeness
 
-[`HostPool`](../packages/core/src/feeds/pool.ts) limits fetches to 12 in parallel overall and 2 per host, with at least 250 ms between two requests to the same host. 531 of the 1,021 feeds are on youtube.com. `www.` and the bare domain count as one host. After a `429` or `503`, the host is paused for its `Retry-After` (at most 10 minutes), or for 60 s if it gives none. The user agent is `Mozilla/5.0 (compatible; Hotaru/1.0; feed reader)`.
+[`HostPool`](../packages/core/src/feeds/pool.ts) limits fetches to 12 in parallel overall and 2 per host, with at least 250 ms between two requests to the same host. `FETCH_CONCURRENCY` (1–100) changes the overall number; the per-host limit stays. 531 of the 1,021 feeds are on youtube.com. `www.` and the bare domain count as one host. After a `429` or `503`, the host is paused for its `Retry-After` (at most 10 minutes), or for 60 s if it gives none. The user agent is `Mozilla/5.0 (compatible; Hotaru/1.0; feed reader)`.
 
 ## Errors and source health
 

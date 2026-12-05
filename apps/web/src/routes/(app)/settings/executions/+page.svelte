@@ -41,7 +41,15 @@
 		}
 		return itemId;
 	}
-	const message = $derived(stagesForm.message || rerun.message);
+
+	/** Every skipped or failed item at once, through /api/v1/pipeline/rerun. */
+	const rerunAll = new Submission<number>();
+	async function rerunAllItems() {
+		const { queued } = await api.rerunPipelineAll();
+		return queued;
+	}
+	const requeueable = $derived(data.counts.failed + data.counts.skipped);
+	const message = $derived(stagesForm.message || rerun.message || rerunAll.message);
 
 	/** Extraction failures shown before "Show all": the sources that fail most. */
 	const FAILURES_SHOWN = 10;
@@ -204,6 +212,30 @@
 		{/each}
 	</nav>
 
+	{#if rerunAll.result !== null}
+		<p role="status" class="note">
+			{rerunAll.result}
+			{rerunAll.result === 1 ? 'item' : 'items'} queued again.
+			{rerunAll.result === 1 ? 'It runs' : 'They run'} within a few seconds.
+		</p>
+	{/if}
+	{#if requeueable > 0}
+		<div class="requeue">
+			<form onsubmit={rerunAll.handle(() => rerunAllItems())}>
+				<Button
+					variant="ghost"
+					size="sm"
+					title={data.estimate.perItemUsd > 0
+						? `About ${usd(data.estimate.perItemUsd * requeueable)} for all of them`
+						: undefined}
+				>
+					{#snippet icon()}<RotateCcw />{/snippet}
+					Re-enqueue {requeueable} skipped or failed
+				</Button>
+			</form>
+		</div>
+	{/if}
+
 	{#if data.executions.length}
 		{#if data.estimate.perItemUsd > 0}
 			<p class="note">
@@ -338,6 +370,14 @@
 	.count {
 		color: var(--ink-3);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.requeue {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+		margin-bottom: var(--space-3);
 	}
 
 	.item {

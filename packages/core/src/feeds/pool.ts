@@ -24,6 +24,15 @@ interface Waiting {
 /** Longest pause a host can ask for. A day-long Retry-After is the scheduler's business. */
 const MAX_PAUSE_MS = 10 * 60_000;
 
+/** Fetches in flight overall the environment asks for: FETCH_CONCURRENCY (1–100, default 12). */
+export function poolLimitsFromEnv(env: Record<string, string | undefined> = process.env): {
+	concurrency?: number;
+} {
+	const value = Number(env.FETCH_CONCURRENCY);
+	if (!env.FETCH_CONCURRENCY || !Number.isFinite(value)) return {};
+	return { concurrency: Math.min(Math.max(Math.round(value), 1), 100) };
+}
+
 export class HostPool {
 	readonly concurrency: number;
 	readonly perHost: number;
