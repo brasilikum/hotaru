@@ -137,6 +137,139 @@ function fakeServer(
 				return json({ subscriptions });
 			case 'PATCH /api/v1/subscriptions/s3':
 				return json({ subscription: { ...subscriptions[2], ...body } });
+			case 'POST /api/v1/sources/discover':
+				return json({
+					feeds: [
+						{
+							url: 'https://moth.test/feed.xml',
+							type: 'rss',
+							format: 'rss',
+							title: 'Moth Weekly',
+							itemCount: 12,
+							subscriptionId: null
+						},
+						{
+							url: 'https://moth.test/news.xml',
+							type: 'rss',
+							format: 'rss',
+							title: 'Moth Daily',
+							itemCount: 300,
+							subscriptionId: null
+						}
+					]
+				});
+			case 'POST /api/v1/subscriptions':
+				return json(
+					{
+						subscription: {
+							...subscriptions[2],
+							title: (body as { url: string }).url.includes('moth') ? 'Moth Weekly' : 'New Source'
+						},
+						created: true
+					},
+					201
+				);
+			case 'POST /api/v1/sources/s1/refresh':
+				return json({
+					sourceId: 'src-s1',
+					url: 'https://s1.test/feed',
+					outcome: 'updated',
+					newItems: 2,
+					feedItems: 5,
+					durationMs: 120
+				});
+			case 'POST /api/v1/items':
+				return json(
+					{
+						itemId: 'i9',
+						title: 'A link by hand',
+						created: true
+					},
+					201
+				);
+			case 'GET /api/v1/views':
+				return json({
+					views: [
+						{
+							id: 'v1',
+							title: 'AI this week',
+							spec: { title: 'AI this week', blocks: [{ type: 'card_list', about: 'AI' }] },
+							problems: [],
+							createdAt: '2026-11-01T10:00:00.000Z',
+							updatedAt: '2026-11-15T10:00:00.000Z'
+						}
+					]
+				});
+			case 'GET /api/v1/stats':
+				return json({
+					days: 30,
+					timeZone: 'UTC',
+					since: '2026-10-16T00:00:00.000Z',
+					dates: ['2026-10-16'],
+					sources: {
+						total: 3,
+						paused: 1,
+						byStatus: { ok: 2, failing: 1, dead: 0, hibernating: 0 },
+						dead: [],
+						hibernating: [],
+						failing: [],
+						activity: []
+					},
+					reading: {
+						arrived: [10],
+						opened: [4],
+						markedRead: [2],
+						starred: [1],
+						byHour: Array.from({ length: 24 }, () => 0),
+						totals: { arrived: 10, opened: 4, markedRead: 2, starred: 1 }
+					},
+					topics: {
+						top: [{ id: 'k1', name: 'Fireflies', items: 6, recent: 4, previous: 2 }],
+						rising: [],
+						falling: [],
+						topics: []
+					},
+					system: {
+						fetch: { active: 0, healthy: 3, rate: 0.5 },
+						pipeline: { done: [5], skipped: [1], failed: [0], waiting: 2 },
+						costs: {
+							perDay: [0.1],
+							budgetUsd: 5,
+							spentUsd: 1.25,
+							forecastUsd: 2,
+							reached: false,
+							monthStart: '2026-11-01T00:00:00.000Z',
+							resetsAt: '2026-12-01T00:00:00.000Z'
+						}
+					}
+				});
+			case 'GET /api/v1/costs':
+				return json({
+					budgetUsd: 5,
+					spentUsd: 1.25,
+					remainingUsd: 3.75,
+					reached: false,
+					monthStart: '2026-11-01T00:00:00.000Z',
+					resetsAt: '2026-12-01T00:00:00.000Z',
+					timeZone: 'UTC',
+					todayUsd: 0.25,
+					forecastUsd: 2,
+					byStage: [
+						{ stage: 'Summarize', items: 10, calls: 10, tokensIn: 100, tokensOut: 50, costUsd: 1 }
+					],
+					byModel: [
+						{
+							model: 'gpt-test',
+							kind: 'model',
+							calls: 10,
+							tokensIn: 100,
+							tokensOut: 50,
+							costUsd: 1
+						}
+					],
+					perItem: [{ stage: 'Summarize', items: 10, perItemUsd: 0.1 }],
+					budgetLimitUsd: null
+				});
 			default:
 				return json({ message: `No route ${route}` }, 404);
 		}
@@ -245,7 +378,10 @@ describe('hotaru mcp (SI-561)', () => {
 			'get_item',
 			'get_story',
 			'list_keywords',
-			'list_sources'
+			'list_sources',
+			'list_views',
+			'get_stats',
+			'get_costs'
 		]);
 		const read = await session([{ id: 1, method: 'tools/list' }], { scope: 'read' });
 		expect(read.byId(1).result!.tools!.map((t) => t.name)).toEqual(looking);
@@ -379,6 +515,88 @@ describe('hotaru mcp (SI-561)', () => {
 		expect(text(byId(4))).toContain(
 			'- Night Sky Daily (id s2): rss, weight 1.5×, ok, tags Science'
 		);
+	});
+
+	it('reads statistics, AI costs and the pinned views', async () => {
+		const { byId } = await session([
+			callTool(1, 'get_stats', {}),
+			callTool(2, 'get_costs', {}),
+			callTool(3, 'list_views', {})
+		]);
+		expect(text(byId(1))).toContain('- Items: 10 arrived, 4 opened, 2 marked read, 1 starred');
+		expect(text(byId(1))).toContain('- Sources: 3 followed (1 paused): 2 ok, 1 failing');
+		expect(text(byId(1))).toContain('- Top topics: Fireflies (6)');
+		expect(text(byId(1))).toContain('- AI spend: $1.25 of $5.00 this month');
+		expect(text(byId(2))).toContain('AI budget $5.00 a month:');
+		expect(text(byId(2))).toContain('- Spent this month: $1.25, today: $0.25, left: $3.75');
+		expect(text(byId(2))).toContain('- By stage: Summarize $1.00 (10 calls)');
+		expect(text(byId(2))).toContain('- By model: gpt-test $1.00');
+		expect(text(byId(3))).toBe('- AI this week (view v1)');
+	});
+
+	it('follows a feed: directly, from what a site has, or lists the choice', async () => {
+		const { byId, calls } = await session([
+			callTool(1, 'follow_source', {
+				url: 'https://moth.test',
+				feed_url: 'https://moth.test/feed.xml'
+			}),
+			callTool(2, 'follow_source', { url: 'https://moth.test' })
+		]);
+		expect(text(byId(1))).toBe('Now following Moth Weekly (id s3).');
+		expect(calls).toContainEqual({
+			method: 'POST',
+			path: '/api/v1/subscriptions',
+			body: { url: 'https://moth.test/feed.xml' }
+		});
+		// Two feeds found, none followed: it lists them instead of choosing.
+		expect(text(byId(2))).toContain(
+			'2 feeds found. Ask the user which, then call again with feed_url:'
+		);
+		expect(text(byId(2))).toContain('- Moth Weekly (rss, 12 items)');
+		expect(calls.filter((c) => c.path === '/api/v1/subscriptions')).toHaveLength(1);
+		// One feed and it isn't followed: it follows it.
+		const single = await session([callTool(1, 'follow_source', { url: 'https://single.test' })], {
+			overrides: {
+				'POST /api/v1/sources/discover': () =>
+					new Response(
+						JSON.stringify({
+							feeds: [
+								{
+									url: 'https://single.test/feed.xml',
+									type: 'rss',
+									format: 'rss',
+									title: 'Single',
+									itemCount: 3,
+									subscriptionId: null
+								}
+							]
+						})
+					)
+			}
+		});
+		expect(text(single.byId(1))).toBe('Now following New Source (id s3).');
+	});
+
+	it('refreshes a source now, and adds a link by hand', async () => {
+		const { byId, calls } = await session([
+			callTool(1, 'refresh_source', { source: 's1' }),
+			callTool(2, 'refresh_source', { source: 'Night' }),
+			callTool(3, 'add_link', { url: 'https://example.test/post' })
+		]);
+		expect(text(byId(1))).toBe('Night Notes: fetched, 2 new items.');
+		expect(calls).toContainEqual({
+			method: 'POST',
+			path: '/api/v1/sources/s1/refresh',
+			body: {}
+		});
+		expect(byId(2).result!.isError).toBe(true);
+		expect(text(byId(2))).toContain('2 sources match “Night”');
+		expect(text(byId(3))).toBe('Added: A link by hand (item i9).');
+		expect(calls).toContainEqual({
+			method: 'POST',
+			path: '/api/v1/items',
+			body: { url: 'https://example.test/post' }
+		});
 	});
 
 	it('runs tool calls in the order they came, even when the first is slow', async () => {

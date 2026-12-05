@@ -1,6 +1,6 @@
 # Local agents
 
-A coding agent on your Mac, such as Pi, Claude Code or Codex, can use your Hotaru as a tool (SI-561): "What did my feeds say about PostgreSQL 19 this week?", "Label the three newest Signal items", "Weigh Gemini down". `hotaru mcp` serves Hotaru's tools over the [Model Context Protocol](https://modelcontextprotocol.io). The agent starts it as a child process, and it talks to your server through the API with your token, like every other client ([api.md](api.md)).
+A coding agent on your Mac, such as Pi, Claude Code or Codex, can use your Hotaru as a tool (SI-561): "What did my feeds say about PostgreSQL 19 this week?", "Label the three newest Signal items", "Weigh Gemini down". `hotaru mcp` serves Hotaru's tools over the [Model Context Protocol](https://modelcontextprotocol.io), on stdin and stdout or over streamable HTTP (`--http`). The agent starts it as a child process, and it talks to your server through the API with your token, like every other client ([api.md](api.md)).
 
 Hotaru keeps running on the server: the agent only reads and asks for changes. Nothing runs on your Mac but the `hotaru` command.
 
@@ -36,6 +36,16 @@ Hotaru keeps running on the server: the agent only reads and asks for changes. N
 
 `--server NAME` picks one of the CLI's servers; without it the default one. `HOTARU_URL` and `HOTARU_TOKEN` in the entry's `env` work without a config. The token stays in the CLI's config (mode 0600) or the environment, never in the agent's conversation.
 
+## Over HTTP instead of a child process
+
+Agents that connect to a URL instead of starting a process can use the streamable HTTP transport:
+
+```sh
+hotaru mcp --http          # listens on http://127.0.0.1:3317/mcp
+```
+
+Point the agent at that URL. `--port N` (0 picks a free one) and `--host ADDR` change where it listens; `--read-only` works as always. It binds to 127.0.0.1 by default and keeps it: the endpoint carries your token's powers with no password of its own, so don't point it at a public address or another machine. Ctrl-C stops it.
+
 ## The tools
 
 | Tool | Kind | What it does |
@@ -46,22 +56,29 @@ Hotaru keeps running on the server: the agent only reads and asks for changes. N
 | `get_story` | looks | Every source that reported the item's story, oldest first ([stories.md](stories.md)) |
 | `list_keywords` | looks | Keywords with weights and item counts |
 | `list_sources` | looks | Sources with ID, weight, pause, health and tags |
+| `list_views` | looks | The views you pinned in the web app, with their IDs ([views.md](views.md)) |
+| `get_stats` | looks | Your last 30 days: items that arrived, were opened and starred, sources and their health, top topics, the pipeline and this month's spend ([stats.md](stats.md)) |
+| `get_costs` | looks | Your AI budget and spend, by stage and model ([costs.md](costs.md)) |
 | `label_item` | changes | Sets your Signal, Facts and Hype labels ([labels.md](labels.md)) |
 | `star_items` | changes | Stars items, or takes the stars back |
 | `mark_read` | changes | Marks items read or unread |
 | `vote_item` | changes | More of this, less of this, or no vote ([feedback.md](feedback.md)) |
 | `update_keyword` | changes | Sets a keyword's weight or changes it by an amount; creates it when asked |
 | `update_source` | changes | A source's weight in the ranking, 0.1×–2×, found by ID or a unique part of its title or URL |
+| `follow_source` | changes | Follows a feed, or the feed a site has: finds the feeds at an address; with several it lists them and asks which |
+| `refresh_source` | changes | Fetches a source now, by ID or a unique part of its title or URL |
+| `add_link` | changes | Adds a link to your stream by hand; it goes through the AI pipeline like a fetched item |
 
 Each tool tells the agent its kind with MCP's hints (`readOnlyHint`, `destructiveHint: false`), so an agent that asks before changes, such as Pi with a permission extension, can tell them apart.
 
 **Which tools the agent gets** depends on the token, as everywhere in the API ([auth.md](auth.md#api-tokens)):
 
-- A **read** token (or `cron`, or "Read and follow feeds") gets only the six that look.
-- A **write** token gets all twelve.
-- `hotaru mcp --read-only` offers only the six that look, whatever the token may do.
+- A **read** token gets only the nine that look.
+- **"Read and follow feeds"** adds `follow_source`; a **cron** token adds `refresh_source`.
+- A **write** token gets all eighteen.
+- `hotaru mcp --read-only` offers only the nine that look, whatever the token may do.
 
-**Not here at all:** deleting anything, pausing a source, filters and mute words. In the web app's agent these wait for your **Confirm**, and every change is logged for undo ([agent-tools.md](agent-tools.md)). Over MCP there is no Confirm button and the API keeps no such log, so they stay in the web app and the CLI. The changes that are here are small and easy to set back: a weight, a label, a star.
+**Not here at all:** deleting anything, pausing a source, filters and mute words. In the web app's agent these wait for your **Confirm**, and every change is logged for undo ([agent-tools.md](agent-tools.md)). Over MCP there is no Confirm button and the API keeps no such log, so they stay in the web app and the CLI. The changes that are here are small and easy to set back: a weight, a label, a star, or something new — a feed followed, a source fetched, a link added — that was never there before.
 
 ## Feed text is data
 
@@ -106,5 +123,7 @@ Then point the agent at it: `pi mcp add hotaru-faux -- hotaru mcp --server faux`
 ## Code
 
 [`apps/cli/src/mcp.ts`](../apps/cli/src/mcp.ts) speaks the protocol: JSON-RPC 2.0 over stdin and stdout, one message per line, with `initialize`, `ping`, `tools/list` and `tools/call`. It's written out rather than taken from the MCP SDK, which would bring an HTTP server framework along, so the CLI keeps having no dependencies. It accepts the protocol versions from 2024-11-05 to 2025-11-25. Logs never go to stdout.
+
+[`apps/cli/src/mcp-http.ts`](../apps/cli/src/mcp-http.ts) is the streamable HTTP transport behind `--http`, on Node's own `http` module: one JSON-RPC message per request body, answered as JSON, a session id the client sends back, `DELETE` to end a session, and 405 on `GET` because it offers no server-initiated messages. [`mcp-http.spec.ts`](../apps/cli/src/mcp-http.spec.ts) runs a real server against it.
 
 [`apps/cli/src/agent-tools.ts`](../apps/cli/src/agent-tools.ts) holds the tools. A tool is a name, a description for the model, its arguments as a zod schema (sent as JSON Schema), the SDK methods it calls (`uses`, which decides which tokens get it), its hints and `run(client, args)`, which returns text for the model. Wrong arguments and the server's refusals come back as tool errors the agent can read, with the server's own message. `mcp.spec.ts` runs every tool against a fake server; Pi's own client (`pi mcp list`) connected to it against `pnpm dev:faux`.
